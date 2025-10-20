@@ -1,0 +1,99 @@
+# ===============================================
+# ClarifAI - Git Ignore Configuration
+# ===============================================
+
+# ============ Environment Variables ============
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ============ Dependencies ============
+node_modules/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ============ IDE & Editor Files ============
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# ============ Logs & Database ============
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.sqlite
+*.sqlite3
+postgres_data/
+
+# ============ Build Outputs ============
+dist/
+build/
+out/
+.next/
+.nuxt/
+coverage/
+.nyc_output/
+
+# ============ Temporary Files ============
+tmp/
+temp/
+*.tmp
+.cache/
+.parcel-cache/
+
+# ============ Generated Files ============
+uploads/
+reports/
+*.pdf
+prisma/migrations/
+
+# ============ OS Files ============
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ============ Docker & Deployment ============
+docker-compose.yml
+docker-compose.*.yml
+Dockerfile
+*.dockerfile
+
+# ============ Test Files (Local Only) ============
+test_ai_service.py
+test-auth.js
+start.sh
+
+# ============ Test Coverage ============
+coverage/
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# ============ Package Manager ============
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.pnpm-store/

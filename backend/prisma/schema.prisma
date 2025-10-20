@@ -1,0 +1,198 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============ User & Authentication ============
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String   // Hashed with bcrypt
+  name      String?
+  role      UserRole @default(USER)
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  companyId String?
+  isActive  Boolean  @default(true)
+  lastLogin DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([companyId])
+  @@map("users")
+}
+
+enum UserRole {
+  ADMIN
+  USER
+  COMPANY_ADMIN
+}
+
+// ============ Company ============
+model Company {
+  id          String    @id @default(uuid())
+  name        String
+  industry    String?
+  website     String?
+  description String?
+  logo        String?   // URL to company logo
+  email       String?
+  phone       String?
+  users       User[]
+  products    Product[]
+  isVerified  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([name])
+  @@map("companies")
+}
+
+// ============ Product ============
+model Product {
+  id            String        @id @default(uuid())
+  name          String
+  category      String
+  description   String?
+  brand         String?
+  sku           String?       @unique
+  barcode       String?
+  imageUrl      String?
+  company       Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  companyId     String?
+  questions     Question[]
+  answers       Answer[]
+  report        Report?
+  metadata      Json?         // Additional product metadata
+  status        ProductStatus @default(DRAFT)
+  submittedBy   String?       // User email who submitted
+  currentStep   Int           @default(1)
+  totalSteps    Int           @default(5)
+  completedAt   DateTime?
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([name])
+  @@index([category])
+  @@index([companyId])
+  @@index([status])
+  @@index([sku])
+  @@map("products")
+}
+
+enum ProductStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  PUBLISHED
+}
+
+// ============ Question ============
+model Question {
+  id           String         @id @default(uuid())
+  product      Product?       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId    String?
+  text         String
+  type         QuestionType
+  required     Boolean        @default(false)
+  stepNumber   Int?
+  category     String?        // Question category for grouping
+  helpText     String?        // Contextual help for users
+  placeholder  String?        // Input placeholder
+  options      Json?          // For select/multiselect questions
+  validation   Json?          // Validation rules (min, max, pattern, etc.)
+  metadata     Json?          // Additional context, AI generation info
+  source       QuestionSource @default(BASE)
+  intentTags   String[]       // AI-generated intent tags
+  confidence   Float?         // AI confidence score (0-1)
+  parentId     String?        // For conditional questions
+  answers      Answer[]
+  order        Int            @default(0)
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([productId])
+  @@index([source])
+  @@index([category])
+  @@index([stepNumber])
+  @@map("questions")
+}
+
+enum QuestionType {
+  TEXT
+  NUMBER
+  BOOLEAN
+  SELECT
+  MULTISELECT
+  DATE
+  TEXTAREA
+}
+
+enum QuestionSource {
+  BASE      // Pre-defined base questions
+  AI        // AI-generated follow-up
+  MANUAL    // Manually added
+}
+
+// ============ Answer ============
+model Answer {
+  id         String   @id @default(uuid())
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionId String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId  String
+  value      String   // Store as JSON string for complex types
+  metadata   Json?    // Additional metadata about the answer
+  isSkipped  Boolean  @default(false)
+  submittedBy String? // User who submitted this answer
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([questionId, productId])
+  @@index([productId])
+  @@index([questionId])
+  @@map("answers")
+}
+
+// ============ Report ============
+model Report {
+  id                    String   @id @default(uuid())
+  product               Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId             String   @unique
+  pdfUrl                String?
+  pdfPath               String?
+  overallScore          Float?   // 0-100 transparency score
+  categoryScores        Json?    // Breakdown by category
+  insights              Json?    // AI-generated insights
+  recommendations       Json?    // Improvement suggestions
+  summary               String?  @db.Text
+  strengths             String[] // Positive highlights
+  weaknesses            String[] // Areas for improvement
+  certifications        String[] // Detected certifications
+  complianceStatus      String?  // Overall compliance level
+  environmentalImpact   String?  // Environmental assessment
+  socialResponsibility  String?  // Social impact assessment
+  healthSafety          String?  // Health & safety assessment
+  generatedBy           String?  // AI model version/name
+  generatedAt           DateTime @default(now())
+  viewCount             Int      @default(0)
+  downloadCount         Int      @default(0)
+  lastViewedAt          DateTime?
+  lastDownloadedAt      DateTime?
+  isPublic              Boolean  @default(false)
+  updatedAt             DateTime @updatedAt
+
+  @@index([productId])
+  @@index([overallScore])
+  @@index([generatedAt])
+  @@map("reports")
+}
